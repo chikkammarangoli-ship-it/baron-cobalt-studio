@@ -18,8 +18,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1-mesa-glx libgl1-mesa-dri libxkbcommon0 ffmpeg fonts-dejavu-core
-          pip install pillow numpy
+          sudo apt-get install -y xvfb libgl1 libegl1 libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 ffmpeg fonts-dejavu-core python3-pil python3-numpy unzip
 
       - name: Install Blender 4.2.5 LTS
         run: |
@@ -27,10 +26,11 @@ jobs:
           tar -xf blender-4.2.5-linux-x64.tar.xz
           sudo mv blender-4.2.5-linux-x64 /opt/blender
           sudo ln -s /opt/blender/blender /usr/local/bin/blender
+          blender --version
 
       - name: Render 1080x1920 30fps Comic-Halftone 3D Video
         run: |
-          xvfb-run -a --server-args="-screen 0 1280x1024x24" \
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a --server-args="-screen 0 1280x1024x24" \
             blender --background --python scene_ep1_cold_drip.py
 
       - name: Composite HUD, Confession Sheet & Master Audio
