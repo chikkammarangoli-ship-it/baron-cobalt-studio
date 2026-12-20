@@ -13,8 +13,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Unzip Studio Package
-        run: unzip -o Baron_Cobalt_Ep1_Blender_Studio.zip
-
+        run: unzip -o Baron_Cobalt*
       - name: Install system dependencies
         run: |
           sudo apt-get update
