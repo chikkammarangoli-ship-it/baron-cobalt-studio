@@ -14,6 +14,7 @@ jobs:
 
       - name: Unzip Studio Package
         run: unzip -o Baron_Cobalt*
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -29,6 +30,8 @@ jobs:
 
       - name: Render 1080x1920 30fps Comic-Halftone 3D Video
         run: |
+          sed -i 's/taa_render_samples = 8/taa_render_samples = 2/' scene_ep1_cold_drip.py
+          sed -i 's/scene.render.fps = FPS/scene.render.fps = 15\n    scene.frame_step = 2/' scene_ep1_cold_drip.py
           LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a --server-args="-screen 0 1280x1024x24" \
             blender --background --python scene_ep1_cold_drip.py
 
