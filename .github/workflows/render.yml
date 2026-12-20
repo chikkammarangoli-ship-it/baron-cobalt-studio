@@ -1,0 +1,50 @@
+name: Render Baron Cobalt Ep1 (Blender 4.2 EEVEE Next)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render-3d-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip Studio Package
+        run: unzip -o Baron_Cobalt_Ep1_Blender_Studio.zip
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1-mesa-glx libgl1-mesa-dri libxkbcommon0 ffmpeg fonts-dejavu-core
+          pip install pillow numpy
+
+      - name: Install Blender 4.2.5 LTS
+        run: |
+          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.5-linux-x64.tar.xz
+          tar -xf blender-4.2.5-linux-x64.tar.xz
+          sudo mv blender-4.2.5-linux-x64 /opt/blender
+          sudo ln -s /opt/blender/blender /usr/local/bin/blender
+
+      - name: Render 1080x1920 30fps Comic-Halftone 3D Video
+        run: |
+          xvfb-run -a --server-args="-screen 0 1280x1024x24" \
+            blender --background --python scene_ep1_cold_drip.py
+
+      - name: Composite HUD, Confession Sheet & Master Audio
+        run: |
+          python3 compose_final.py \
+            --raw-video render_out/ep1_raw_3d.mp4 \
+            --vo-wav audio/ep1_cold_drip_vo.wav \
+            --out-dir final_output
+
+      - name: Upload Finished MP4 for Android Download
+        uses: actions/upload-artifact@v4
+        with:
+          name: Baron-Cobalt-Ep1-Cold-Drip-MP4
+          path: |
+            final_output/Baron_Cobalt_Ep1_CLEAN.mp4
+            final_output/ep1_master_audio.wav
+          retention-days: 14
